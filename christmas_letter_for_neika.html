@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14372d">
+<title></title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { min-height:100%; }
+  body {
+    margin:0; min-height:100svh; overflow-x:hidden;
+    display:flex; align-items:center; justify-content:center;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(245,202,137,.18), transparent 43%),
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.8px) 0 0/76px 76px,
+      linear-gradient(145deg,#0d2922,#1c4938 55%,#10271f);
+    font-family: Georgia,serif;
+  }
+  .scene { width:100%; display:flex; align-items:center; justify-content:center; }
+  .stage {
+    position:relative; width:100%; height:clamp(300px,68svh,570px);
+    display:grid; place-items:center; perspective:1400px; isolation:isolate;
+  }
+  .glow { position:absolute; width:76%; height:55%; border-radius:50%; background:radial-gradient(ellipse,rgba(245,205,145,.16),transparent 70%); }
+  .letter {
+    position:relative; z-index:1; width:min(82%,390px); height:min(60svh,390px);
+    min-height:220px; max-height:390px; padding:0;
+    background:transparent; border:0; box-shadow:none;
+    transform:rotateX(-78deg) scale(.94) translateY(20px);
+    transform-origin:50% 8%; opacity:.96;
+    transition:transform 4.8s cubic-bezier(.16,1,.3,1), opacity 2.8s ease;
+    will-change:transform,opacity;
+  }
+  .letter img { display:block; position:relative; z-index:1; width:100%; height:100%; object-fit:contain; }
+  .placeholder { height:100%; display:grid; place-items:center; padding:18px; color:#735a43; font:14px/1.5 Arial,sans-serif; text-align:center; }
+  .ribbon { position:absolute; z-index:3; width:min(89%,430px); height:min(54svh,330px); pointer-events:none; transition:opacity 2.2s ease 2.6s; }
+  .band { position:absolute; display:block; background:linear-gradient(90deg,#780d1a,#b91f30 23%,#e34b55 48%,#a71929 76%,#700d19); box-shadow:0 3px 7px rgba(37,0,5,.38),inset 0 1px 1px rgba(255,255,255,.25); transition:transform 3.6s cubic-bezier(.22,.75,.2,1) .35s,opacity 2.4s ease 1.35s; will-change:transform,opacity; }
+  .horizontal { height:clamp(14px,3.8vw,20px); width:100%; top:50%; left:0; transform:translateY(-50%); border-radius:3px; }
+  .vertical { width:clamp(14px,3.8vw,20px); height:100%; left:50%; top:0; transform:translateX(-50%); border-radius:3px; background:linear-gradient(90deg,#7b0d1b,#d52c3d 48%,#8b101e); }
+  .bow { position:absolute; z-index:4; left:50%; top:50%; width:clamp(88px,25vw,116px); height:82px; transform:translate(-50%,-50%); filter:drop-shadow(0 4px 4px rgba(42,0,5,.35)); transition:transform 3.4s cubic-bezier(.22,.75,.2,1) .25s,opacity 2.2s ease 1.2s; will-change:transform,opacity; }
+  .loop { position:absolute; top:12px; width:46%; height:48px; border:clamp(9px,2.7vw,13px) solid #c52638; border-radius:65% 65% 48% 65%; background:linear-gradient(135deg,#e34a55,#941222); box-shadow:inset 2px 2px 3px rgba(255,255,255,.25); }
+  .loop.left { left:2px; transform:rotate(24deg); }
+  .loop.right { right:2px; transform:scaleX(-1) rotate(24deg); }
+  .knot { position:absolute; z-index:2; width:22px; height:22px; left:calc(50% - 11px); top:29px; border-radius:7px 8px; transform:rotate(45deg); background:linear-gradient(135deg,#f05b62,#a61526); box-shadow:inset 1px 1px 2px rgba(255,255,255,.3); }
+  .tail { position:absolute; z-index:-1; top:43px; width:22px; height:37px; background:linear-gradient(90deg,#8e101f,#d93645,#8e101f); clip-path:polygon(0 0,100% 0,85% 100%,50% 78%,15% 100%); }
+  .tail.left { left:26%; transform:rotate(24deg); }
+  .tail.right { right:26%; transform:rotate(-24deg); }
+  .resetting *, .resetting *::before, .resetting *::after { transition:none !important; }
+  .open .letter { transform:rotateX(0) scale(1) translateY(0); opacity:1; }
+  .open .horizontal { transform:translate(115%,-50%) rotate(8deg); opacity:0; }
+  .open .vertical { transform:translateX(-50%) translateY(-120%) rotate(-7deg); opacity:0; }
+  .open .bow { transform:translate(-50%,-50%) rotate(28deg) scale(1.45); opacity:0; }
+  button {
+    appearance:none; min-height:48px; min-width:148px; padding:13px 24px;
+    border:1px solid #d9bd86; border-radius:999px;
+    background:linear-gradient(#f8e5bd,#dfc18d); color:#3d2b1e;
+    font:600 15px/1.2 Arial,sans-serif; letter-spacing:.01em;
+    cursor:pointer; box-shadow:0 5px 20px rgba(0,0,0,.22);
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  button:focus-visible { outline:3px solid #fff1ce; outline-offset:4px; }
+  @media (max-width:480px) {
+    .stage { height:clamp(290px,65svh,500px); }
+    .letter { width:84%; height:min(54svh,350px); min-height:210px; }
+    .ribbon { width:91%; height:min(48svh,290px); }
+    .bow { height:72px; }
+    .loop { height:43px; }
+    .knot { top:25px; }
+    .tail { top:38px; height:34px; }
+  }
+  @media (max-height:620px) {
+    .stage { height:clamp(250px,61svh,390px); }
+    .letter { height:min(50svh,300px); min-height:190px; }
+    .ribbon { height:min(45svh,260px); }
+    .scene { gap:8px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="scene">
+  <section class="stage" id="stage" aria-label="Christmas letter">
+    <div class="letter">
+      <img src="letter.jpg" alt="Handwritten Christmas letter" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+    </div>
+    <div class="ribbon" aria-hidden="true">
+      <span class="band horizontal"></span><span class="band vertical"></span>
+    </div>
+    <div class="bow" aria-hidden="true">
+      <span class="tail left"></span><span class="tail right"></span>
+      <span class="loop left"></span><span class="loop right"></span><span class="knot"></span>
+    </div>
+  </section>
+</main>
+<script>
+  const stage = document.getElementById("stage");
+  window.addEventListener("load", () => {
+    requestAnimationFrame(() => stage.classList.add("open"));
+  }, { once: true });
+</script>
+</body>
+</html>
